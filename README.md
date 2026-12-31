@@ -1,4 +1,4 @@
-# Recoup for ChatGPT
+# Recoup Review
 
 ![JavaScript and Node.js](https://img.shields.io/badge/JavaScript-Node.js-blue)
 ![ChatGPT MCP](https://img.shields.io/badge/ChatGPT-MCP-412991)
@@ -158,8 +158,8 @@ goals, made the product and risk decisions, and tested it. [Claude Code](https:/
 wrote most of the code. The original write-up recorded 188 tests. They use no model calls: scripted answers stand in
 for it.
 
-A related project, [InkBridge](https://github.com/roofone/inkbridge), is public. It syncs handwritten
-notes with Notion and takes the same approach: the model judges, code checks, and a person can always
+[InkBridge Notes](https://github.com/roofone/inkbridge-notes) is a companion for handwritten notes
+synced to Notion. In the original InkBridge workflow, the model judges, code checks, and a person can
 step in.
 
 Codex built the ChatGPT companion. The [MCP server](server.mjs) returns an inline review card.

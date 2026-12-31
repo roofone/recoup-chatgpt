@@ -1,4 +1,4 @@
-# Run Recoup for ChatGPT
+# Run Recoup Review
 
 Use Node.js 22.18 or newer.
 
@@ -22,7 +22,7 @@ The review is based on Recoup’s last recorded status. Confirm payment in the o
 3. Configure a private MCP client to launch:
 
    ```sh
-   node --env-file=/path/to/recoup-chatgpt/.env /path/to/recoup-chatgpt/server.mjs --stdio
+   node --env-file=/path/to/recoup-review/.env /path/to/recoup-review/server.mjs --stdio
    ```
 
 If your ChatGPT workspace supports [Secure MCP Tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels), point it at the stdio command and restrict use to the employee or team authorized to see the records. Follow [Connect and test your plugin](https://developers.openai.com/plugins/deploy/connect-chatgpt) for the account-side setup. The HTTP demo does not accept a live Recoup configuration.
