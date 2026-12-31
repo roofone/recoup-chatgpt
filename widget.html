@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recoup review</title>
+<style>
+:root { color-scheme: light dark; font: 15px/1.5 system-ui, sans-serif; }
+body { margin: 0; }
+main { max-width: 52rem; margin: 0 auto; padding: 1rem; overflow-wrap: anywhere; }
+h1 { font-size: 1.6rem; margin: 0; }
+h2 { font-size: 1.05rem; margin-top: 1.2rem; }
+ul { padding: 0; margin: 0; list-style: none; }
+li { border-top: 1px solid GrayText; padding: .75rem 0; }
+li p { margin: .2rem 0 0; }
+#status { margin: .35rem 0; }
+</style>
+<main>
+  <h1>Recoup</h1>
+  <p id="status" role="status">Waiting for Recoup results.</p>
+  <section id="results"></section>
+</main>
+<script>
+function add(parent, tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  parent.append(element);
+  return element;
+}
+
+function render(data) {
+  if (!data || !['reports', 'expenses'].includes(data.kind) || !Array.isArray(data.rows)) return;
+  const status = document.querySelector('#status');
+  status.textContent = (data.demo ? 'Synthetic demo · ' : '') + data.rows.length + ' of ' + data.totalMatches + ' matching records';
+  const results = document.querySelector('#results');
+  results.replaceChildren();
+  add(results, 'h2', data.kind === 'reports' ? 'Expense reports' : 'Expenses');
+  if (!data.rows.length) {
+    add(results, 'p', 'No records match this filter.');
+    return;
+  }
+  const list = add(results, 'ul', '');
+  for (const entry of data.rows) {
+    const row = add(list, 'li', '');
+    if (data.kind === 'reports') {
+      add(row, 'strong', entry.report);
+      const dates = [...new Set([entry.firstExpenseDate, entry.lastExpenseDate].filter(Boolean))].join(' to ');
+      const count = entry.expenseCount + (entry.expenseCount === 1 ? ' expense' : ' expenses');
+      add(row, 'p', [entry.draft ? 'Draft' : entry.stage, count, dates].filter(Boolean).join(' · '));
+    } else {
+      add(row, 'strong', entry.merchant + ' · ' + entry.amount);
+      add(row, 'p', [entry.serviceDate, entry.expenseType, entry.reviewed ? 'Reviewed' : 'Needs review',
+        entry.onReport ? 'On a report' : 'No report'].join(' · '));
+    }
+  }
+}
+
+if (window.parent !== window) {
+  let parentOrigin;
+  const send = (msg) => window.parent.postMessage({ jsonrpc: '2.0', ...msg }, parentOrigin || '*');
+  window.addEventListener('message', (event) => {
+    const msg = event.data;
+    if (event.source !== window.parent || msg?.jsonrpc !== '2.0') return;
+    if (msg.id === 1 && msg.result && parentOrigin === undefined) {
+      parentOrigin = event.origin === 'null' ? '' : event.origin;
+      send({ method: 'ui/notifications/initialized', params: {} });
+      const main = document.querySelector('main');
+      let lastHeight;
+      new ResizeObserver(() => {
+        const height = Math.ceil(main.getBoundingClientRect().height);
+        if (height === lastHeight) return;
+        lastHeight = height;
+        send({ method: 'ui/notifications/size-changed', params: { height } });
+      }).observe(main);
+    }
+    if (parentOrigin !== undefined && event.origin === (parentOrigin || 'null') && msg.method === 'ui/notifications/tool-result') {
+      render(msg.params?.structuredContent);
+    }
+  });
+  send({ id: 1, method: 'ui/initialize', params: {
+    appInfo: { name: 'Recoup', version: '0.1.0' },
+    appCapabilities: { availableDisplayModes: ['inline'] },
+    protocolVersion: '2026-01-26',
+  } });
+}
+</script>
+</html>
