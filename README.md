@@ -19,10 +19,11 @@ reimbursed.
 
 *One box to start from, and a list of what needs attention. The names and amounts in the screenshots are made up.*
 
-I built Recoup to learn first-hand what changes when AI agents do real work. The web app follows work expenses from receipts to reimbursement. This edition brings the review step into ChatGPT.
+I built Recoup to learn what changes when AI agents do real work. The web app follows expenses
+from receipts to reimbursement, and the read-only tools here let you check their status in ChatGPT.
 
-[Recoup in ChatGPT](#recoup-in-chatgpt) · [A small transformation](#a-small-transformation) · [What the original app does](#what-the-original-recoup-does) ·
-[How it uses AI](#how-it-uses-ai) · [How it works](#how-it-works) · [Where it fails](#where-the-original-app-can-fail) ·
+[Recoup in ChatGPT](#recoup-in-chatgpt) · [A small transformation](#a-small-transformation) · [What Recoup does](#what-recoup-does) ·
+[How it uses AI](#how-it-uses-ai) · [How it works](#how-it-works) · [Known limits](#known-limits) ·
 [What I learned](#what-i-learned)
 
 ## Recoup in ChatGPT
@@ -35,9 +36,9 @@ Recoup’s recorded status, so a payment can take time to appear after Concur up
 
 *Local preview of the ChatGPT result card using synthetic data.*
 
-The [local demo](docs/SETUP.md) runs without accounts or keys. A private connection to a separate
-Recoup test instance can supply records from one configured employee. Receipt intake, Gmail and
-Concur stay with the original web app.
+The [local demo](docs/SETUP.md) runs without accounts or keys. For live review, the tool connects
+privately to a Recoup test instance and shows records for one configured employee. Use the web app
+for receipt intake and Concur claims.
 
 ## A small transformation
 
@@ -61,7 +62,7 @@ year in employee reimbursements across 100 participating employees**.
 I’ll test that projection by tracking which expenses Recoup finds, which employees submit, and
 which actually get paid. I’ll also measure how long it takes to review and submit claims.
 
-## What the original Recoup does
+## What Recoup does
 
 **Receipts find their way in**
 
@@ -94,16 +95,16 @@ AI does the parts that need judgment. Each job is narrow, and each has a check o
 
 | The model's job | What keeps it honest |
 | --- | --- |
-| [Route a request typed in plain words](https://github.com/roofone/expenses-hub/blob/main/src/core/request-router.ts) | The answer must fit a schema with five possible actions. The plan is shown before anything happens, and one action is to ask a question |
-| [Read a receipt](https://github.com/roofone/expenses-hub/blob/main/src/core/extraction.ts) | The answer follows a schema and must use one of Concur's own expense types. Every expense starts as Unreviewed and can't be claimed until a person confirms it |
-| [Search email for receipts](https://github.com/roofone/expenses-hub/blob/main/src/runner/server-intake.ts) | Gmail access is read-only. The agent has no tool to send, delete, open a web page or reach Concur. Unsure finds go to a **To confirm** list with a reason |
-| [Enter a claim in Concur](https://github.com/roofone/expenses-hub/blob/main/.claude/skills/claim/SKILL.md) | It gets only reviewed expenses, is told to read every field back after setting it, and stops when Concur asks for a sign-in. It is told never to submit |
+| Route a request typed in plain words | The answer must fit a schema with five possible actions. The plan is shown before anything happens, and one action is to ask a question |
+| Read a receipt | The answer follows a schema and must use one of Concur's own expense types. Every expense starts as Unreviewed and can't be claimed until a person confirms it |
+| Search email for receipts | Gmail access is read-only. The agent has no tool to send, delete, open a web page or reach Concur. Unsure finds go to a **To confirm** list with a reason |
+| Enter a claim in Concur | It gets only reviewed expenses, is told to read every field back after setting it, and stops when Concur asks for a sign-in. It is told never to submit |
 
 Four choices run through all of it:
 
 - **The server decides whose data it is.** The email agent's tools are tied to the person who started
   the search. No tool accepts a user ID, so an email that says "add this to someone else's report"
-  has nothing to act on. [A test](https://github.com/roofone/expenses-hub/blob/main/src/runner/server-intake.test.ts) covers this.
+  has nothing to act on.
 - **Spending has a ceiling.** By default an email search stops at 60 steps, 20 minutes or about $3,
   with daily and monthly limits per person.
 - **One procedure, two places to run it.** The email search is written once as a plain-language skill.
@@ -111,7 +112,7 @@ Four choices run through all of it:
 - **People keep the decisions that matter.** Confirming an expense, signing in and submitting a claim
   stay with the person.
 
-The original Recoup currently runs on Anthropic's Claude models. Receipt reading and request routing each sit behind
+The web workflow uses Anthropic's Claude models. Receipt reading and request routing each sit behind
 a small function type, so another provider could be added there. The email agent's tool loop and the
 browser agent would take more work. No other provider has been tried yet.
 
@@ -124,6 +125,7 @@ flowchart LR
     A -->|"receipts and<br/>unsure finds"| W
     W <-->|"file in,<br/>structured data out"| X["Receipt reader"]
     W --> S[("SQLite and<br/>receipt files")]
+    W -->|"report and expense status"| Q["ChatGPT review card"]
     W <-->|"MCP tools<br/>over OAuth"| R["Browser agent<br/>on your computer"]
     R <-->|"your signed-in<br/>Chrome"| C["SAP Concur"]
 ```
@@ -134,13 +136,11 @@ website and the agents' MCP tools go through it. The parts that took the most ca
 - **Working without an API.** Concur's API isn't open to individual employees, so the agent works through
   the browser. That stays on the person's own computer, where they are already signed in. Recoup never
   holds a Concur password.
-- **Treating email as untrusted.** Receipts come from strangers. The [design](https://github.com/roofone/expenses-hub/blob/main/docs/hosted-design.md) was checked against the
-  OWASP Top 10 and its list for LLM applications before the app went online, and the agent's tools are limited
-  to match.
+- **Treating email as untrusted.** Receipts come from strangers. The email agent sees only the tools it needs to search for receipts and flag uncertain matches.
 - **Failing closed.** Sign-in is checked at the edge and again by the app on every request. If the
   sign-in settings are missing, the app refuses everyone.
 
-## Where the original app can fail
+## Known limits
 
 These are the weak points I know of.
 
@@ -161,27 +161,15 @@ These are the weak points I know of.
   the model not to do something.
 - **Design for "not sure".** A short list with reasons is quicker to clear than a report full of guesses.
 
-## How it was built
-
-The first version went from a written spec to a live app in under two weeks in December 2026. I set the
-goals, made the product and risk decisions, and tested it. I used AI to implement the workflow. The
-original write-up recorded 188 tests that use scripted answers in place of model calls.
-
-[InkBridge Notes](https://github.com/roofone/inkbridge-notes) is a companion for handwritten notes
-synced to Notion. In the original InkBridge workflow, the model judges, code checks, and a person can
-step in.
-
-The companion’s [MCP server](server.mjs) returns an inline review card.
-The [Recoup adapter](records.mjs) calls the original app’s two list tools, scopes the results
-to one employee and projects the fields used in the card.
-
 ## Run it
 
+I took Recoup from a written spec to a live app in under two weeks in December 2026. I set the
+goals, made the product and risk decisions, and tested the workflow with AI assistance.
+
 The [setup guide](docs/SETUP.md) covers the local demo, the private test-instance connection,
-and the tests. This edition is a local prototype.
+and the tests. The [MCP server](server.mjs) returns the review card. The [Recoup adapter](records.mjs)
+reads reports and expenses for one employee and returns the fields the card needs.
 
 ## License
 
-The ChatGPT companion is licensed under [Apache License 2.0](LICENSE). See [NOTICE](NOTICE)
-for attribution. The [original Recoup web app](https://github.com/roofone/expenses-hub) lives in
-its own repository.
+[Apache License 2.0](LICENSE) · [Notice and attribution](NOTICE)
