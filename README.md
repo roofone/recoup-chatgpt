@@ -49,7 +49,17 @@ An expense report is a small process, but changing it raises the same questions 
 | What changes first? | The riskiest step. Entering a claim in Concur was tried before the rest was built |
 | What does the person stop doing? | Hunting for receipts, retyping them, and remembering what is still owed |
 | What does the person keep? | Confirming each expense, signing in, and submitting the claim |
-| How will we know it worked? | Money claimed against money paid, days from spending to claim, and what was never claimed. The app tracks these. I haven't published a before-and-after result yet |
+| How will we know it worked? | Track eligible expenses found, claims submitted, reimbursements paid, and days from spending to submission |
+
+### Pilot and projected benefit
+
+I’m piloting the Recoup web app with users to see how much eligible work spending it can recover.
+My starting assumption is **one otherwise unclaimed $45 expense per participating employee each
+quarter**. That works out to **$180 per employee per year**, or **$18,000 a year in employee
+reimbursements across 100 participating employees**.
+
+I’ll test that projection by tracking which expenses Recoup finds, which employees submit, and
+which actually get paid. I’ll also measure how long it takes to review and submit claims.
 
 ## What the original Recoup does
 
