@@ -154,15 +154,14 @@ These are the weak points I know of.
 ## How it was built
 
 The first version went from a written spec to a live app in under two weeks in December 2026. I set the
-goals, made the product and risk decisions, and tested it. [Claude Code](https://claude.com/claude-code)
-wrote most of the code. The original write-up recorded 188 tests. They use no model calls: scripted answers stand in
-for it.
+goals, made the product and risk decisions, and tested it. I used AI to implement the workflow. The
+original write-up recorded 188 tests that use scripted answers in place of model calls.
 
 [InkBridge Notes](https://github.com/roofone/inkbridge-notes) is a companion for handwritten notes
 synced to Notion. In the original InkBridge workflow, the model judges, code checks, and a person can
 step in.
 
-Codex built the ChatGPT companion. The [MCP server](server.mjs) returns an inline review card.
+The companion’s [MCP server](server.mjs) returns an inline review card.
 The [Recoup adapter](records.mjs) calls the original app’s two list tools, scopes the results
 to one employee and projects the fields used in the card.
 
