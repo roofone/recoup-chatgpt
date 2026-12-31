@@ -54,9 +54,9 @@ An expense report is a small process, but changing it raises the same questions 
 ### Pilot and projected benefit
 
 I’m piloting the Recoup web app with users to see how much eligible work spending it can recover.
-My starting assumption is **one otherwise unclaimed $45 expense per participating employee each
-quarter**. That works out to **$180 per employee per year**, or **$18,000 a year in employee
-reimbursements across 100 participating employees**.
+My starting assumption is **$150 per participating employee per month** in eligible expenses that
+would otherwise go unclaimed. That works out to **$1,800 per employee per year**, or **$180,000 a
+year in employee reimbursements across 100 participating employees**.
 
 I’ll test that projection by tracking which expenses Recoup finds, which employees submit, and
 which actually get paid. I’ll also measure how long it takes to review and submit claims.
